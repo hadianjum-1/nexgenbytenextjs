@@ -424,7 +424,15 @@ const Header = () => {
                   Services
                 </Link>
               </li>
-
+{/* Ai Services? */}
+{/* <li>
+  <Link
+    href="/ai-services"
+    className="transition-colors duration-300 hover:text-secondary"
+  >
+    AI Services
+  </Link>
+</li> */}
               <li>
                 <Link
                   href="/contact"
@@ -992,6 +1000,18 @@ const Header = () => {
                 </span>
               </Link>
             </li>
+            {/* <li ref={addMenuItem}>
+  <Link
+    href="/ai-services"
+    onClick={closeMenu}
+    className="group flex items-center justify-between border-b border-text/10 py-5 text-3xl font-medium text-text transition-colors duration-300 hover:text-secondary sm:py-6 sm:text-4xl"
+  >
+    <span>AI Services</span>
+    <span className="text-xl text-text/30 group-hover:text-secondary">
+      ↗
+    </span>
+  </Link>
+</li> */}
             
 <li ref={addMenuItem}>
   <Link

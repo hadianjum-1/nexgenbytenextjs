@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,137 +11,73 @@ import {
   Code2,
   RotateCcw,
   Send,
-  MessageCircle,
 } from "lucide-react";
 import Header from "./Header";
 import Footer from "./Footer";
 import Link from "next/link";
 
+
 const projects = [
-  {
-    id: "business",
-    title: "Business website",
-    description: "A professional website for your company.",
-    price: 700,
-    icon: Globe2,
-  },
-  {
-    id: "landing",
-    title: "Landing page",
-    description: "One focused page designed to convert.",
-    price: 350,
-    icon: Layers3,
-  },
-  {
-    id: "ecommerce",
-    title: "E-commerce store",
-    description: "Sell products with a tailored storefront.",
-    price: 1400,
-    icon: ShoppingBag,
-  },
-  {
-    id: "webapp",
-    title: "Custom web application",
-    description: "A tailored platform with custom functionality.",
-    price: 2200,
-    icon: Code2,
-  },
+  { id: "business", title: "Business website", description: "A professional website for your company.", icon: Globe2 },
+  { id: "landing", title: "Landing page", description: "One focused page designed to convert.", icon: Layers3 },
+  { id: "ecommerce", title: "E-commerce store", description: "Sell products with a tailored storefront.", icon: ShoppingBag },
+  { id: "webapp", title: "Custom web application", description: "A tailored platform with custom functionality.", icon: Code2 },
 ] as const;
 
 const designs = [
-  {
-    id: "essential",
-    title: "Essential",
-    description: "Clean, simple, and focused.",
-    multiplier: 1,
-  },
-  {
-    id: "custom",
-    title: "Custom design",
-    description: "Distinctive design tailored to your brand.",
-    multiplier: 1.35,
-  },
-  {
-    id: "premium",
-    title: "Premium experience",
-    description: "Refined interactions and detailed art direction.",
-    multiplier: 1.7,
-  },
+  { id: "essential", title: "Essential", description: "Clean, simple, and focused." },
+  { id: "custom", title: "Custom design", description: "Distinctive design tailored to your brand." },
+  { id: "premium", title: "Premium experience", description: "Refined interactions and detailed art direction." },
 ] as const;
 
 const pageOptions = [
-  { label: "1–3 pages", value: 1, price: 0 },
-  { label: "4–6 pages", value: 5, price: 180 },
-  { label: "7–10 pages", value: 8, price: 420 },
-  { label: "11–15 pages", value: 12, price: 750 },
-  { label: "16+ pages", value: 16, price: 1100 },
+  { label: "1–3 pages", value: 1 },
+  { label: "4–6 pages", value: 5 },
+  { label: "7–10 pages", value: 8 },
+  { label: "11–15 pages", value: 12 },
+  { label: "16+ pages", value: 16 },
 ] as const;
 
 const contentOptions = [
-  {
-    id: "ready",
-    title: "Content is ready",
-    description: "I'll provide the copy and images.",
-    price: 0,
-  },
-  {
-    id: "help",
-    title: "Help refining content",
-    description: "Help polish and organize my content.",
-    price: 180,
-  },
-  {
-    id: "full",
-    title: "Create content for me",
-    description: "Writing and content direction included.",
-    price: 400,
-  },
+  { id: "ready", title: "Content is ready", description: "I'll provide the copy and images." },
+  { id: "help", title: "Help refining content", description: "Help polish and organize my content." },
+  { id: "full", title: "Create content for me", description: "Writing and content direction included." },
 ] as const;
 
 const features = [
-  { id: "cms", title: "Content management", price: 250 },
-  { id: "booking", title: "Booking & appointments", price: 300 },
-  { id: "payments", title: "Online payments", price: 350 },
-  { id: "languages", title: "Multiple languages", price: 220 },
-  { id: "chatbot", title: "AI chatbot / receptionist", price: 450 },
-  { id: "seo", title: "SEO foundations", price: 180 },
-  { id: "motion", title: "Animations & interactions", price: 220 },
-  { id: "integrations", title: "Third-party integrations", price: 250 },
+  { id: "cms", title: "Content management" },
+  { id: "booking", title: "Booking & appointments" },
+  { id: "payments", title: "Online payments" },
+  { id: "languages", title: "Multiple languages" },
+  { id: "chatbot", title: "AI chatbot / receptionist" },
+  { id: "seo", title: "SEO foundations" },
+  { id: "motion", title: "Animations & interactions" },
+  { id: "integrations", title: "Third-party integrations" },
 ] as const;
 
 const timelines = [
-  {
-    id: "flexible",
-    title: "Flexible",
-    description: "A schedule that prioritizes careful planning.",
-    multiplier: 1,
-  },
-  {
-    id: "standard",
-    title: "Standard timeline",
-    description: "A balanced design, development, and review process.",
-    multiplier: 1.05,
-  },
-  {
-    id: "priority",
-    title: "Priority delivery",
-    description: "A faster turnaround, subject to availability.",
-    multiplier: 1.2,
-  },
+  { id: "flexible", title: "Flexible", description: "A schedule that prioritizes careful planning." },
+  { id: "standard", title: "Standard timeline", description: "A balanced design, development, and review process." },
+  { id: "priority", title: "Priority delivery", description: "A faster turnaround, subject to availability." },
 ] as const;
 
-const money = (amount: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(amount);
+const budgetOptions = [
+  "Under $500",
+  "$500–$1,000",
+  "$1,000–$2,500",
+  "$2,500–$5,000",
+  "$5,000–$10,000",
+  "$10,000+",
+  "Not sure yet",
+];
 
 const steps = ["Project", "Design", "Features", "Timeline", "Enquiry"];
 
 type FeatureId = (typeof features)[number]["id"];
 
+
 export default function WebsiteCostCalculator() {
+  const [budget, setBudget] = useState("Not sure yet");
   const [step, setStep] = useState(0);
   const [projectId, setProjectId] = useState("business");
   const [designId, setDesignId] = useState("custom");
@@ -166,24 +102,6 @@ export default function WebsiteCostCalculator() {
   const content = contentOptions.find((item) => item.id === contentId)!;
   const timeline = timelines.find((item) => item.id === timelineId)!;
 
-  const featureTotal = selectedFeatures.reduce((total, id) => {
-    return total + (features.find((feature) => feature.id === id)?.price ?? 0);
-  }, 0);
-
-  const subtotal = useMemo(
-    () =>
-      project.price * design.multiplier +
-      pageOption.price +
-      content.price +
-      featureTotal,
-    [project, design, pageOption, content, featureTotal],
-  );
-
-  const total = Math.round((subtotal * timeline.multiplier) / 50) * 50;
-
-  const estimateLow = Math.round((total * 0.9) / 50) * 50;
-  const estimateHigh = Math.round((total * 1.15) / 50) * 50;
-
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const canSubmit = name.trim().length > 1 && emailValid;
 
@@ -196,6 +114,7 @@ export default function WebsiteCostCalculator() {
   }
 
   function resetCalculator() {
+    setBudget("Not sure yet");
     setStep(0);
     setProjectId("business");
     setDesignId("custom");
@@ -207,9 +126,12 @@ export default function WebsiteCostCalculator() {
     setEmail("");
     setDetails("");
     setSubmitted(false);
+    setSending(false);
+    setSubmitError("");
+    setConfirmationSent(false);
   }
 
-  async function sendEnquiry(event: React.FormEvent<HTMLFormElement>) {
+  async function sendEnquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!canSubmit || sending || submitted) return;
@@ -234,11 +156,7 @@ export default function WebsiteCostCalculator() {
             .map((id) => features.find((feature) => feature.id === id)?.title)
             .filter(Boolean),
           timeline: timeline.title,
-          estimate: {
-            total,
-            low: estimateLow,
-            high: estimateHigh,
-          },
+          budget,
           details: details.trim(),
         }),
       });
@@ -314,25 +232,30 @@ export default function WebsiteCostCalculator() {
           </h1>
 
           <p className="mt-6 max-w-md text-base leading-7 text-[#1f2937]/75">
-            Tell us what you need. Build your estimate in a few quick steps and
-            get a realistic starting point for your project.
+            Tell us what you need. Build your project brief in a few quick
+            steps, then receive a tailored quotation from our team.
           </p>
 
           <div className="mt-9 border-t border-[#0b0d10]/10 pt-6">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1f2937]/55">
-              Your estimated project cost
+              Your project brief
             </p>
 
-            <p className="mt-3 text-5xl font-semibold tracking-[-0.06em]">
-              {money(total)}
+            <p className="mt-3 text-3xl font-semibold tracking-[-0.06em]">
+              Custom Quote
             </p>
 
             <p className="mt-3 text-sm leading-6 text-[#1f2937]/65">
-              Typical working range:{" "}
-              <span className="font-semibold text-[#0b0d10]">
-                {money(estimateLow)}–{money(estimateHigh)}
-              </span>
+              No generic price calculator. We review your requirements and
+              prepare a proposal based on your actual project scope.
             </p>
+
+            <div className="mt-5 space-y-3 text-sm">
+              <SummaryText label="Project" value={project.title} />
+              <SummaryText label="Pages" value={pageOption.label} />
+              <SummaryText label="Features" value={`${selectedFeatures.length} selected`} />
+              <SummaryText label="Delivery" value={timeline.title} />
+            </div>
 
             <div className="mt-5 flex flex-wrap gap-2">
               {["Custom-built", "Conversion-focused", "No obligation"].map(
@@ -367,7 +290,7 @@ export default function WebsiteCostCalculator() {
           <div className="border-b border-[#0b0d10]/10 px-5 py-5 sm:px-8 sm:py-6">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold">Build your estimate</p>
+                <p className="text-sm font-semibold">Build your project brief</p>
                 <p className="mt-1 text-xs text-[#1f2937]/60">
                   Step {step + 1} of {steps.length}
                 </p>
@@ -557,9 +480,7 @@ export default function WebsiteCostCalculator() {
                               {item.description}
                             </span>
                           </span>
-                          <span className="shrink-0 text-xs font-semibold">
-                            {item.price ? `+${money(item.price)}` : "Included"}
-                          </span>
+
                         </button>
                       ))}
                     </div>
@@ -607,9 +528,7 @@ export default function WebsiteCostCalculator() {
                               Optional project feature
                             </span>
                           </span>
-                          <span className="shrink-0 text-sm font-medium">
-                            +{money(item.price)}
-                          </span>
+
                         </button>
                       );
                     })}
@@ -620,7 +539,7 @@ export default function WebsiteCostCalculator() {
                       {selectedFeatures.length} selected
                     </span>
                     <span className="text-sm font-semibold">
-                      {money(featureTotal)}
+                      Selected for your quote
                     </span>
                   </div>
                 </div>
@@ -674,41 +593,20 @@ export default function WebsiteCostCalculator() {
                   </div>
 
                   <div className="mt-7 rounded-xl border border-[#0b0d10]/10 p-5">
-                    <p className="text-sm font-semibold">Estimate summary</p>
+                    <p className="text-sm font-semibold">Project brief summary</p>
                     <div className="mt-4 space-y-3 text-sm">
-                      <SummaryRow label="Project" amount={project.price} />
-                      <SummaryRow
-                        label="Design upgrade"
-                        amount={Math.round(
-                          project.price * (design.multiplier - 1),
-                        )}
-                      />
-                      <SummaryRow
-                        label="Additional pages"
-                        amount={pageOption.price}
-                      />
-                      <SummaryRow label="Content" amount={content.price} />
-                      <SummaryRow label="Features" amount={featureTotal} />
-                      <SummaryRow
-                        label="Timeline adjustment"
-                        amount={Math.round(
-                          subtotal * (timeline.multiplier - 1),
-                        )}
-                      />
+                      <SummaryText label="Project" value={project.title} />
+                      <SummaryText label="Design direction" value={design.title} />
+                      <SummaryText label="Pages" value={pageOption.label} />
+                      <SummaryText label="Content" value={content.title} />
+                      <SummaryText label="Features" value={`${selectedFeatures.length} selected`} />
+                      <SummaryText label="Preferred delivery" value={timeline.title} />
                     </div>
-
                     <div className="mt-4 border-t border-[#0b0d10]/10 pt-4">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="text-sm font-semibold">
-                          Estimated total
-                        </span>
-                        <span className="text-2xl font-semibold tracking-[-0.04em]">
-                          {money(total)}
-                        </span>
-                      </div>
-                      <p className="mt-2 text-xs leading-5 text-[#1f2937]/55">
-                        Planning estimate only. Final pricing depends on agreed
-                        scope, content, and integrations.
+                      <p className="text-base font-semibold">Your custom quotation</p>
+                      <p className="mt-2 text-xs leading-5 text-[#1f2937]/60">
+                        We’ll review this brief and email you a proposal with
+                        pricing, scope, and a recommended delivery plan.
                       </p>
                     </div>
                   </div>
@@ -757,10 +655,7 @@ export default function WebsiteCostCalculator() {
                         </p>
                       )}
 
-                      <p className="mt-4 text-sm text-[#1f2937]/60">
-                        Estimated project range: {money(estimateLow)}–
-                        {money(estimateHigh)}
-                      </p>
+
                     </div>
                   ) : (
                     <div className="mt-7 space-y-5">
@@ -821,18 +716,36 @@ export default function WebsiteCostCalculator() {
                         />
                       </div>
 
+                      <div>
+                        <label
+                          htmlFor="project-budget"
+                          className="mb-2 block text-sm font-medium"
+                        >
+                          What's your estimated project budget?
+                        </label>
+                        <select
+                          id="project-budget"
+                          value={budget}
+                          onChange={(event) => setBudget(event.target.value)}
+                          className={fieldClass}
+                        >
+                          {budgetOptions.map((option) => (
+                            <option key={option} value={option}>
+                              {option}
+                            </option>
+                          ))}
+                        </select>
+                        <p className="mt-2 text-xs text-[#1f2937]/55">
+                          This helps us recommend a suitable scope. You can
+                          choose “Not sure yet” if you need guidance.
+                        </p>
+                      </div>
+
                       <div className="rounded-xl bg-[#fafaf9] p-4">
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-sm text-[#1f2937]/65">
-                            Estimated range
-                          </span>
-                          <span className="text-sm font-semibold">
-                            {money(estimateLow)}–{money(estimateHigh)}
-                          </span>
-                        </div>
-                        <p className="mt-2 text-xs leading-5 text-[#1f2937]/55">
-                          This is an initial estimate, not a fixed quote.
-                          There’s no obligation to proceed.
+                        <p className="text-sm font-semibold">What happens next?</p>
+                        <p className="mt-2 text-xs leading-5 text-[#1f2937]/60">
+                          Our team will review your requirements and email a
+                          tailored quotation. There’s no obligation to proceed.
                         </p>
                       </div>
                     </div>
@@ -840,6 +753,15 @@ export default function WebsiteCostCalculator() {
                 </div>
               )}
             </div>
+
+            {submitError && (
+              <p
+                role="alert"
+                className="mx-5 mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:mx-8"
+              >
+                {submitError}
+              </p>
+            )}
 
             {/* Navigation */}
             <div className="flex items-center justify-between gap-3 border-t border-[#0b0d10]/10 px-5 py-4 sm:px-8">
@@ -859,14 +781,6 @@ export default function WebsiteCostCalculator() {
                   className="inline-flex items-center gap-2 rounded-lg bg-[#5b7cfa] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#4969e7] focus:outline-none focus:ring-4 focus:ring-[#5b7cfa]/20"
                 >
                   Continue <ArrowRight size={16} />
-                  {submitError && (
-  <p
-    role="alert"
-    className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-  >
-    {submitError}
-  </p>
-)}
                 </button>
               ) : submitted ? (
                 <button
@@ -874,7 +788,7 @@ export default function WebsiteCostCalculator() {
                   onClick={resetCalculator}
                   className="inline-flex items-center gap-2 rounded-lg bg-[#0b0d10] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1f2937]"
                 >
-                  New estimate <RotateCcw size={15} />
+                  Start another enquiry <RotateCcw size={15} />
                 </button>
               ) : (
                 <button
@@ -889,7 +803,7 @@ export default function WebsiteCostCalculator() {
                     </>
                   ) : (
                     <>
-                      Send my enquiry <Send size={15} />
+                      Request my custom quote <Send size={15} />
                     </>
                   )}
                 </button>
@@ -919,7 +833,7 @@ export default function WebsiteCostCalculator() {
   );
 }
 
-function StepLabel({ children }: { children: React.ReactNode }) {
+function StepLabel({ children }: { children: ReactNode }) {
   return (
     <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#5b7cfa]">
       {children}
@@ -941,13 +855,11 @@ function SelectionMark({ active }: { active: boolean }) {
   );
 }
 
-function SummaryRow({ label, amount }: { label: string; amount: number }) {
-  if (!amount) return null;
-
+function SummaryText({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-4">
       <span className="text-[#1f2937]/65">{label}</span>
-      <span className="font-medium">{money(amount)}</span>
+      <span className="text-right font-medium">{value}</span>
     </div>
   );
 }

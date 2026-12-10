@@ -1,4 +1,53 @@
-export const projects = [
+export interface Project {
+  slug: string;
+  title: string;
+  category: string;
+  liveDemoLink: string;
+  shortDescription: string;
+  image: string;
+  images?: string[];
+  problem: string;
+  strategy: string[];
+  solution: string;
+  results: { value: string; label: string }[];
+  testimonial?: {
+    quote: string;
+    name: string;
+    role: string;
+  };
+}
+
+export const projects: Project[] = [
+  {
+    slug: "krumbistry",
+    title: "KRUMBISTRY Bake Shop",
+    category: "E-Commerce, POS & Admin Portal",
+    liveDemoLink: "https://krumbistry.com",
+    shortDescription:
+      "A luxury e-commerce storefront, multi-device offline-first POS terminal, and enterprise admin portal built on Next.js, TypeScript, Prisma, and Neon PostgreSQL.",
+    image: "/Krumbistry Bake Shop Case Study.png",
+    images: [
+      "/Krumbistry Bake Shop Case Study.png",
+      "/Krumbistry Bakery Digital Ecosystem.png",
+    ],
+    problem:
+      "KRUMBISTRY Bake Shop needed a unified digital ecosystem to serve both online luxury bakery customers and multi-branch in-store retail operations. Standard storefronts could not handle priced product variations, custom celebration cake inquiries with reference uploads, offline-resilient counter checkout with 80mm thermal printing, or centralized inventory and staff terminal control.",
+    strategy: [
+      "Built a responsive luxury storefront (/, /menu, /custom-orders, /checkout) with dynamic product variants, a persistent shopping bag, and custom cake inquiry uploads to Cloudinary.",
+      "Engineered an offline-first multi-device POS terminal (/pos) using Dexie.js (IndexedDB) and a PWA service worker (/pos-sw.js) for uninterrupted counter sales and automatic sync.",
+      "Implemented 80mm thermal receipt printing via isolated offscreen iframes, percentage/fixed PKR discounts, multi-method payments, and cash drawer shift reconciliation (/pos/register).",
+      "Developed a protected Admin Portal (/admin) for catalog, priced variation presets, inventory movements, separated online vs. POS order fulfillment, staff PINs, and live Cloudinary + Neon storage monitoring.",
+      "Secured all /pos/* and /admin/* routes with Edge HMAC-SHA256 middleware (crypto.subtle), HttpOnly cookies, bcryptjs PIN/password hashing, sliding-window rate limiting, and strict CSP/security headers.",
+    ],
+    solution:
+      "A full-stack platform on Next.js 16 (App Router), React 19, TypeScript 5, Prisma ORM 6, and Neon Serverless PostgreSQL that unifies online customer ordering, an offline-capable retail POS with idempotent sync and conflict detection, and an enterprise operations portal—deployed on Vercel with Nodemailer notifications and WhatsApp Concierge integration.",
+    results: [
+      { value: "3-in-1", label: "Storefront, POS & Admin" },
+      { value: "Offline", label: "IndexedDB POS Sync" },
+      { value: "80mm", label: "Thermal Receipt Printing" },
+      { value: "HMAC", label: "Edge Session Security" },
+    ],
+  },
   {
   slug: "thenorth-tactical",
   title: "TheNorthTactical",
