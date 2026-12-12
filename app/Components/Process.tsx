@@ -11,68 +11,59 @@ const processes = [
   {
     number: "01",
     title: "Discover",
-    week: "Week 1",
+    timeline: "Day 1",
     description:
-      "We learn your business, your buyers, and your competition. In-depth discovery sessions, analytics review, competitor audit, and user research form the foundation every decision is built on.",
-    deliverable:
-      "Discovery document, competitive audit, agreed KPIs.",
-    need:
-      "Brand assets, analytics access, core positioning files.",
+      "We learn your business, your buyers, and your competition. Focused discovery sessions, analytics review, competitor audit, and user research form the foundation every decision is built on.",
+    deliverable: "Discovery brief, competitive audit, agreed KPIs.",
+    need: "Brand assets, analytics access, core positioning files.",
   },
   {
     number: "02",
     title: "Strategy",
-    week: "Week 1–2",
+    timeline: "Day 2–3",
     description:
-      "Data from discovery shapes the site architecture, content hierarchy, and conversion strategy. We define the user journey, decide on the technical stack, and align on the project roadmap.",
+      "Data from discovery shapes the site architecture, content hierarchy, and conversion strategy. We define the user journey, lock in the technical stack, and align on the launch roadmap.",
     deliverable:
       "Sitemap, user journey map, technical specification, content brief.",
-    need:
-      "Feedback round approval, content draft sign-offs.",
+    need: "Rapid feedback approval, content draft sign-offs.",
   },
   {
     number: "03",
     title: "Design",
-    week: "Week 2–5",
+    timeline: "Day 3–5",
     description:
-      "Wireframes first, high-fidelity design second. We share each phase for review before advancing. The design system built here becomes the foundation for every page.",
+      "Wireframes first, high-fidelity design second. We share each phase for quick review before advancing. The design system built here becomes the foundation for every page.",
     deliverable:
       "Wireframes, design system, full high-fidelity mockups in Figma.",
-    need:
-      "Design approval, confirmation of tech stack paths.",
+    need: "Design approval, confirmation of tech stack paths.",
   },
   {
     number: "04",
     title: "Build",
-    week: "Week 5–9",
+    timeline: "Day 5–8",
     description:
-      "Development starts from an approved design. We build in weekly sprint cycles with staging reviews, so you see real progress — not a big reveal at the end.",
-    deliverable:
-      "Staging site, code repository, CMS configuration.",
-    need:
-      "Copy review & integration credentials.",
+      "Development starts from an approved design. We build in rapid daily sprint cycles with live staging reviews, so you see real progress every step of the way.",
+    deliverable: "Staging site, code repository, CMS configuration.",
+    need: "Copy review & integration credentials.",
   },
   {
     number: "05",
     title: "Launch & Optimize",
-    week: "Week 9+",
+    timeline: "Day 8–10",
     description:
-      "We launch your website, monitor performance, fix issues, and continuously improve the experience based on real user behavior and conversion data.",
+      "We launch your website within 7–10 days, monitor performance, fix issues, and continuously improve the experience based on real user behavior and conversion data.",
     deliverable:
       "Production launch, analytics setup, performance optimization.",
-    need:
-      "Final approval, domain access, analytics confirmation.",
+    need: "Final approval, domain access, analytics confirmation.",
   },
 ];
 
 const Process = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  const cardsRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
-
     if (!section) return;
 
     const ctx = gsap.context(() => {
@@ -81,25 +72,14 @@ const Process = () => {
       /* =====================================================
          DESKTOP / TABLET
       ===================================================== */
-
       mm.add("(min-width: 768px)", () => {
-        const cards =
-          gsap.utils.toArray<HTMLElement>(".process-card");
-
+        const cards = gsap.utils.toArray<HTMLElement>(".process-card", section);
         if (!cards.length) return;
-
-        /*
-         * Stack all cards.
-         */
 
         gsap.set(cards, {
           position: "absolute",
           inset: 0,
         });
-
-        /*
-         * First card visible.
-         */
 
         gsap.set(cards[0], {
           y: 0,
@@ -108,10 +88,6 @@ const Process = () => {
           zIndex: cards.length,
         });
 
-        /*
-         * Remaining cards hidden.
-         */
-
         gsap.set(cards.slice(1), {
           y: 45,
           opacity: 0,
@@ -119,40 +95,20 @@ const Process = () => {
           zIndex: 1,
         });
 
-        /*
-         * Main timeline.
-         */
-
         const timeline = gsap.timeline({
           scrollTrigger: {
             trigger: section,
-
             start: "top top",
-
-            /*
-             * Use the viewport height so the animation
-             * scales naturally on different monitors.
-             */
             end: () => {
               const viewportHeight = window.innerHeight;
-
-              return `+=${Math.max(
-                viewportHeight * 2.8,
-                cards.length * 320
-              )}`;
+              return `+=${Math.max(viewportHeight * 2.8, cards.length * 320)}`;
             },
-
             pin: true,
-
             scrub: 0.7,
-
             anticipatePin: 1,
-
             invalidateOnRefresh: true,
-
             onUpdate: (self) => {
               if (!progressRef.current) return;
-
               gsap.set(progressRef.current, {
                 scaleX: self.progress,
               });
@@ -160,20 +116,11 @@ const Process = () => {
           },
         });
 
-        /*
-         * Card transitions.
-         */
-
         cards.forEach((card, index) => {
           if (index === 0) return;
 
           const previousCard = cards[index - 1];
-
           const label = `step-${index}`;
-
-          /*
-           * Previous card exits.
-           */
 
           timeline.to(
             previousCard,
@@ -186,10 +133,6 @@ const Process = () => {
             },
             label
           );
-
-          /*
-           * New card enters.
-           */
 
           timeline.to(
             card,
@@ -204,10 +147,6 @@ const Process = () => {
           );
         });
 
-        /*
-         * Refresh after everything has been created.
-         */
-
         requestAnimationFrame(() => {
           ScrollTrigger.refresh();
         });
@@ -218,14 +157,15 @@ const Process = () => {
         };
       });
 
-
       /* =====================================================
          MOBILE
       ===================================================== */
-
       mm.add("(max-width: 767px)", () => {
-        const cards =
-          gsap.utils.toArray<HTMLElement>(".process-card");
+        const cards = gsap.utils.toArray<HTMLElement>(".process-card", section);
+
+        gsap.set(cards, {
+          clearProps: "position,inset,scale,zIndex",
+        });
 
         cards.forEach((card) => {
           gsap.fromTo(
@@ -239,20 +179,15 @@ const Process = () => {
               opacity: 1,
               duration: 0.65,
               ease: "power3.out",
-
               scrollTrigger: {
                 trigger: card,
-
                 start: "top 88%",
-
-                toggleActions:
-                  "play none none reverse",
+                toggleActions: "play none none reverse",
               },
             }
           );
         });
       });
-
     }, section);
 
     return () => {
@@ -269,590 +204,182 @@ const Process = () => {
         overflow-hidden
         bg-text
         text-background
+        px-5
+        py-16
+        sm:px-6
+        sm:py-20
+        md:flex
+        md:h-screen
+        md:flex-col
+        md:px-0
+        md:pt-8
+        md:pb-10
+        lg:pt-10
+        lg:pb-11
+        xl:pt-10
+        xl:pb-12
       "
     >
-
-      {/* =====================================================
-          DESKTOP / TABLET
-      ===================================================== */}
-
+      {/* =================================================
+          HEADER (Single shared responsive header)
+      ================================================= */}
       <div
         className="
-          relative
-          hidden
-          min-h-screen
-          md:block
+          mb-10
+          shrink-0
+          sm:mb-12
+          md:mx-auto
+          md:mb-0
+          md:w-[88%]
+          md:max-w-[1400px]
         "
       >
-
-        {/* =================================================
-            HEADER
-        ================================================= */}
-
-        <div
+        <span
           className="
-            absolute
-            left-0
-            top-0
-            z-30
-            w-full
-            pointer-events-none
+            font-space-grotesk
+            text-sm
+            text-secondary
+            lg:text-base
           "
         >
+          Our Process
+        </span>
 
-          <div
-            className="
-              mx-auto
-              w-[88%]
-              max-w-[1400px]
-
-              pt-10
-
-              lg:pt-12
-
-              xl:pt-14
-
-              2xl:pt-16
-            "
-          >
-
-            <span
-              className="
-                font-space-grotesk
-                text-sm
-                text-secondary
-
-                lg:text-base
-              "
-            >
-              Our Process
-            </span>
-
-
-            <h2
-              className="
-                mt-3
-                font-space-grotesk
-                text-4xl
-                font-bold
-                leading-[0.95]
-
-                md:text-5xl
-
-                lg:text-6xl
-
-                xl:text-7xl
-              "
-            >
-              How We Build
-            </h2>
-
-
-            <p
-              className="
-                mt-4
-                max-w-xl
-                font-space-grotesk
-                text-sm
-                leading-relaxed
-                text-white/50
-
-                lg:text-base
-              "
-            >
-              A proven process designed to turn your ideas
-              into a website that performs, converts, and
-              grows with your business.
-            </p>
-
-          </div>
-
-        </div>
-
-
-        {/* =================================================
-            CARD AREA
-        ================================================= */}
-
-        <div
-          ref={cardsRef}
+        <h2
           className="
-            absolute
-            left-1/2
-            top-[235px]
-            h-[calc(100vh-335px)]
-            w-[88%]
-            max-w-[1400px]
-            -translate-x-1/2
-
-            lg:top-[255px]
-            lg:h-[calc(100vh-355px)]
-
-            xl:top-[275px]
-            xl:h-[calc(100vh-375px)]
-
-            2xl:top-[290px]
-            2xl:h-[calc(100vh-390px)]
+            mt-2
+            font-space-grotesk
+            text-4xl
+            font-bold
+            leading-[0.95]
+            sm:text-5xl
+            lg:text-5xl
+            xl:text-6xl
           "
         >
+          How We Build
+        </h2>
 
-          <div className="relative h-full w-full">
-
-            {processes.map((process) => (
-
-              <article
-                key={process.number}
-                className="
-                  process-card
-                  absolute
-                  inset-0
-
-                  flex
-                  h-full
-                  w-full
-                  flex-col
-                  justify-between
-
-                  overflow-hidden
-
-                  rounded-2xl
-                  border
-                  border-white/10
-                  bg-[#111111]
-
-                  p-6
-
-                  shadow-2xl
-
-                  md:p-7
-
-                  lg:rounded-3xl
-                  lg:p-9
-
-                  xl:p-11
-
-                  2xl:p-12
-                "
-              >
-
-                {/* =========================================
-                    CARD TOP
-                ========================================= */}
-
-                <div>
-
-                  <div
-                    className="
-                      flex
-                      items-start
-                      justify-between
-                      gap-6
-                    "
-                  >
-
-                    <div className="min-w-0">
-
-                      <span
-                        className="
-                          font-space-grotesk
-                          text-xs
-                          tracking-widest
-                          text-secondary
-
-                          md:text-sm
-                        "
-                      >
-                        {process.number}
-                      </span>
-
-
-                      <h3
-                        className="
-                          mt-2
-                          font-space-grotesk
-                          text-3xl
-                          font-bold
-                          leading-tight
-
-                          md:text-4xl
-
-                          lg:text-5xl
-
-                          xl:text-6xl
-                        "
-                      >
-                        {process.title}
-                      </h3>
-
-
-                      <p
-                        className="
-                          mt-2
-                          font-space-grotesk
-                          text-xs
-                          text-secondary
-
-                          md:text-sm
-                        "
-                      >
-                        {process.week}
-                      </p>
-
-                    </div>
-
-
-                    {/* Arrow */}
-
-                    <div
-                      className="
-                        flex
-                        h-9
-                        w-9
-                        flex-shrink-0
-                        items-center
-                        justify-center
-                        rounded-full
-                        border
-                        border-white/20
-                        text-base
-                        transition-all
-                        duration-300
-
-                        md:h-11
-                        md:w-11
-                        md:text-lg
-
-                        hover:border-secondary
-                        hover:bg-secondary
-                      "
-                    >
-                      ↗
-                    </div>
-
-                  </div>
-
-
-                  {/* Description */}
-
-                  <p
-                    className="
-                      mt-6
-                      max-w-3xl
-                      font-space-grotesk
-                      text-sm
-                      leading-relaxed
-                      text-white/60
-
-                      md:mt-7
-                      md:text-base
-
-                      lg:mt-8
-                      lg:text-lg
-                    "
-                  >
-                    {process.description}
-                  </p>
-
-                </div>
-
-
-                {/* =========================================
-                    CARD BOTTOM
-                ========================================= */}
-
-                <div
-                  className="
-                    mt-6
-                    grid
-                    grid-cols-1
-                    gap-6
-                    border-t
-                    border-white/10
-                    pt-5
-
-                    md:gap-8
-
-                    lg:grid-cols-2
-                    lg:gap-12
-                    lg:pt-6
-                  "
-                >
-
-                  {/* Deliverable */}
-
-                  <div>
-
-                    <span
-                      className="
-                        font-space-grotesk
-                        text-[10px]
-                        uppercase
-                        tracking-[0.18em]
-                        text-secondary
-
-                        md:text-xs
-                      "
-                    >
-                      Deliverable
-                    </span>
-
-
-                    <p
-                      className="
-                        mt-2
-                        max-w-xl
-                        font-space-grotesk
-                        text-xs
-                        leading-relaxed
-                        text-white/60
-
-                        md:text-sm
-
-                        lg:mt-3
-                        lg:text-base
-                      "
-                    >
-                      {process.deliverable}
-                    </p>
-
-                  </div>
-
-
-                  {/* What we need */}
-
-                  <div>
-
-                    <span
-                      className="
-                        font-space-grotesk
-                        text-[10px]
-                        uppercase
-                        tracking-[0.18em]
-                        text-secondary
-
-                        md:text-xs
-                      "
-                    >
-                      What we need from you
-                    </span>
-
-
-                    <p
-                      className="
-                        mt-2
-                        max-w-xl
-                        font-space-grotesk
-                        text-xs
-                        leading-relaxed
-                        text-white/60
-
-                        md:text-sm
-
-                        lg:mt-3
-                        lg:text-base
-                      "
-                    >
-                      {process.need}
-                    </p>
-
-                  </div>
-
-                </div>
-
-              </article>
-
-            ))}
-
-          </div>
-
-        </div>
-
-
-        {/* =================================================
-            PROGRESS
-        ================================================= */}
-
-        <div
+        <p
           className="
-            absolute
-            bottom-5
-            left-[6%]
-            right-[6%]
-            z-40
-            h-[2px]
-            overflow-hidden
-            bg-white/10
-
-            lg:bottom-7
+            mt-3
+            max-w-xl
+            font-space-grotesk
+            text-sm
+            leading-relaxed
+            text-white/50
+            lg:text-base
           "
         >
-
-          <div
-            ref={progressRef}
-            className="
-              h-full
-              w-full
-              origin-left
-              scale-x-0
-              bg-secondary
-            "
-          />
-
-        </div>
-
+          A proven 7–10 day sprint process designed to turn your ideas into a
+          website that performs, converts, and grows with your business.
+        </p>
       </div>
 
-
-      {/* =====================================================
-          MOBILE
-      ===================================================== */}
-
+      {/* =================================================
+          CARDS (Single shared list for mobile + desktop)
+      ================================================= */}
       <div
         className="
           w-full
-          px-5
-          py-16
-
-          sm:px-6
-          sm:py-20
-
-          md:hidden
+          md:mx-auto
+          md:mt-4
+          md:min-h-0
+          md:w-[88%]
+          md:max-w-[1400px]
+          md:flex-1
+          lg:mt-5
         "
       >
-
-        {/* Mobile Header */}
-
-        <div className="mb-10 sm:mb-12">
-
-          <span
-            className="
-              font-space-grotesk
-              text-sm
-              text-secondary
-            "
-          >
-            Our Process
-          </span>
-
-
-          <h2
-            className="
-              mt-3
-              font-space-grotesk
-              text-4xl
-              font-bold
-              leading-[0.95]
-
-              sm:text-5xl
-            "
-          >
-            How We Build
-          </h2>
-
-
-          <p
-            className="
-              mt-5
-              max-w-md
-              font-space-grotesk
-              text-sm
-              leading-relaxed
-              text-white/50
-            "
-          >
-            A proven process designed to turn your ideas
-            into a website that performs and converts.
-          </p>
-
-        </div>
-
-
-        {/* Mobile Cards */}
-
-        <div className="flex flex-col gap-5">
-
+        <div
+          className="
+            relative
+            flex
+            flex-col
+            gap-5
+            md:block
+            md:h-full
+            md:w-full
+          "
+        >
           {processes.map((process) => (
-
             <article
               key={process.number}
               className="
                 process-card
+                [&::-webkit-scrollbar]:hidden
+                [-ms-overflow-style:none]
+                [scrollbar-width:none]
                 flex
-                min-h-[450px]
+                min-h-[380px]
                 w-full
                 flex-col
                 justify-between
-
                 overflow-hidden
-
                 rounded-2xl
                 border
                 border-white/10
                 bg-[#111111]
-
                 p-6
-
-                sm:min-h-[470px]
+                shadow-2xl
+                sm:min-h-[420px]
                 sm:p-7
+                md:min-h-0
+                md:h-full
+                md:overflow-y-auto
+                md:p-6
+                lg:rounded-3xl
+                lg:p-7
+                xl:p-8
+                2xl:p-10
               "
             >
-
+              {/* CARD TOP */}
               <div>
-
-                {/* Header */}
-
-                <div
-                  className="
-                    flex
-                    items-start
-                    justify-between
-                    gap-4
-                  "
-                >
-
-                  <div>
-
+                <div className="flex items-start justify-between gap-4 md:gap-6">
+                  <div className="min-w-0">
                     <span
                       className="
                         font-space-grotesk
-                        text-sm
+                        text-xs
+                        tracking-widest
                         text-secondary
+                        md:text-sm
                       "
                     >
                       {process.number}
                     </span>
 
-
                     <h3
                       className="
-                        mt-2
+                        mt-1.5
                         font-space-grotesk
                         text-3xl
                         font-bold
                         leading-tight
-
                         sm:text-4xl
+                        lg:text-4xl
+                        xl:text-5xl
                       "
                     >
                       {process.title}
                     </h3>
 
-
                     <p
                       className="
-                        mt-2
+                        mt-1.5
                         font-space-grotesk
-                        text-sm
+                        text-xs
                         text-secondary
+                        md:text-sm
                       "
                     >
-                      {process.week}
+                      {process.timeline}
                     </p>
-
                   </div>
 
-
-                  <span
+                  {/* Arrow */}
+                  <div
                     className="
                       flex
                       h-9
@@ -862,168 +389,205 @@ const Process = () => {
                       justify-center
                       rounded-full
                       border
-                      border-white/10
-                      text-white/40
+                      border-white/15
+                      text-base
+                      text-white/60
+                      transition-all
+                      duration-300
+                      md:h-11
+                      md:w-11
+                      md:border-white/20
+                      md:text-lg
+                      md:text-white
+                      hover:border-secondary
+                      hover:bg-secondary
+                      hover:text-white
                     "
                   >
                     ↗
-                  </span>
-
+                  </div>
                 </div>
 
-
                 {/* Description */}
-
                 <p
                   className="
-                    mt-7
+                    mt-4
+                    max-w-3xl
                     font-space-grotesk
                     text-sm
                     leading-relaxed
                     text-white/60
-
                     sm:text-base
+                    md:mt-4
+                    lg:mt-5
+                    lg:text-base
+                    xl:text-lg
                   "
                 >
                   {process.description}
                 </p>
-
               </div>
 
-
-              {/* Bottom */}
-
+              {/* CARD BOTTOM */}
               <div
                 className="
-                  mt-8
+                  mt-5
+                  grid
+                  grid-cols-1
+                  gap-4
                   border-t
                   border-white/10
-                  pt-6
+                  pt-4
+                  md:mt-4
+                  md:grid-cols-2
+                  md:gap-6
+                  md:pt-4
+                  lg:mt-5
+                  lg:gap-10
+                  lg:pt-5
                 "
               >
-
                 {/* Deliverable */}
-
                 <div>
-
                   <span
                     className="
                       font-space-grotesk
                       text-[10px]
                       uppercase
-                      tracking-widest
+                      tracking-[0.18em]
                       text-secondary
+                      md:text-xs
                     "
                   >
                     Deliverable
                   </span>
 
-
                   <p
                     className="
-                      mt-2
+                      mt-1.5
+                      max-w-xl
                       font-space-grotesk
                       text-sm
                       leading-relaxed
                       text-white/60
+                      lg:mt-2
+                      xl:text-base
                     "
                   >
                     {process.deliverable}
                   </p>
-
                 </div>
 
-
-                {/* Need */}
-
-                <div className="mt-5">
-
+                {/* What we need */}
+                <div>
                   <span
                     className="
                       font-space-grotesk
                       text-[10px]
                       uppercase
-                      tracking-widest
+                      tracking-[0.18em]
                       text-secondary
+                      md:text-xs
                     "
                   >
                     What we need from you
                   </span>
 
-
                   <p
                     className="
-                      mt-2
+                      mt-1.5
+                      max-w-xl
                       font-space-grotesk
                       text-sm
                       leading-relaxed
                       text-white/60
+                      lg:mt-2
+                      xl:text-base
                     "
                   >
                     {process.need}
                   </p>
-
                 </div>
-
               </div>
-
             </article>
-
           ))}
-
         </div>
-
-
-        {/* Mobile CTA */}
-
-        <div
-          className="
-            mt-12
-            border-t
-            border-white/10
-            pt-7
-
-            sm:mt-14
-          "
-        >
-
-          <p
-            className="
-              font-space-grotesk
-              text-sm
-              text-white/40
-            "
-          >
-            Ready to build something that grows?
-          </p>
-
-
-          <Link
-            href="/contact"
-            className="
-              mt-4
-              inline-flex
-              rounded-full
-              bg-secondary
-              px-6
-              py-3
-              font-space-grotesk
-              text-sm
-              text-white
-              transition-opacity
-              hover:opacity-90
-            "
-          >
-            Start a Project →
-          </Link>
-
-        </div>
-
       </div>
 
+      {/* =================================================
+          DESKTOP PROGRESS BAR
+      ================================================= */}
+      <div
+        className="
+          hidden
+          md:block
+          md:absolute
+          md:bottom-4
+          md:left-[6%]
+          md:right-[6%]
+          z-40
+          h-[2px]
+          overflow-hidden
+          bg-white/10
+          lg:bottom-5
+        "
+      >
+        <div
+          ref={progressRef}
+          className="
+            h-full
+            w-full
+            origin-left
+            scale-x-0
+            bg-secondary
+          "
+        />
+      </div>
+
+      {/* =================================================
+          MOBILE CTA
+      ================================================= */}
+      <div
+        className="
+          mt-12
+          border-t
+          border-white/10
+          pt-7
+          sm:mt-14
+          md:hidden
+        "
+      >
+        <p
+          className="
+            font-space-grotesk
+            text-sm
+            text-white/40
+          "
+        >
+          Ready to launch in 7–10 days?
+        </p>
+
+        <Link
+          href="/contact"
+          className="
+            mt-4
+            inline-flex
+            rounded-full
+            bg-secondary
+            px-6
+            py-3
+            font-space-grotesk
+            text-sm
+            text-white
+            transition-opacity
+            hover:opacity-90
+          "
+        >
+          Start a Project →
+        </Link>
+      </div>
     </section>
   );
 };
 
 export default Process;
-

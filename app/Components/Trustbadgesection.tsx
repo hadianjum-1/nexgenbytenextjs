@@ -27,6 +27,7 @@ const Trustbadgesection = () => {
     "ParkSide Dental",
     "Meridian Analytics",
     "Dr. Romana Durrani",
+    "Krumbistry",
     "HealthTech Solutions",
     "Volta Energy",
     "Aura Cod",

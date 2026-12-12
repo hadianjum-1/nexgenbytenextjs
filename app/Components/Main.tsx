@@ -18,7 +18,7 @@ const Main = () => {
         <Services/>
         <Portfolio/>
         <Process/>
-        <Testimonials/>
+        {/* <Testimonials/> */}
         <Cta/>
     </main>
   )
